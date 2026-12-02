@@ -28,7 +28,7 @@ class UpdateManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settings: SettingsRepository
 ) {
-    private val _updateAvailable = MutableStateFlow<UpdateInfo?>(loadCached())
+    private val _updateAvailable = MutableStateFlow<UpdateInfo?>(null)
     val updateAvailable: StateFlow<UpdateInfo?> = _updateAvailable
 
     private val _downloadProgress = MutableStateFlow(-1f)
@@ -69,43 +69,10 @@ class UpdateManager @Inject constructor(
         }
     }
 
-    fun shouldAutoCheck(): Boolean {
-        if (!isOnline()) return false
-        val elapsed = System.currentTimeMillis() - settings.lastUpdateCheck
-        return elapsed > 2 * 60 * 60 * 1000L
-    }
+    fun shouldAutoCheck(): Boolean = false
 
-    suspend fun checkForUpdate(): UpdateInfo? = withContext(Dispatchers.IO) {
-        // Skip when offline and dedupe concurrent checks (e.g. holding Left/Right on the
-        // release_channel row auto-repeats); otherwise each press would race a network fetch.
-        if (!isOnline()) return@withContext _updateAvailable.value
-        if (!checking.compareAndSet(false, true)) return@withContext _updateAvailable.value
-        try {
-            val channel = ReleaseChannel.fromString(settings.releaseChannel)
-            val json = fetchJson("https://update.cannoli.dev/versions.json")
-            val candidates = channel.visibleChannels().mapNotNull { ch ->
-                val obj = json.optJSONObject(ch.key) ?: return@mapNotNull null
-                UpdateInfo(
-                    versionName = obj.getString("versionName"),
-                    versionCode = obj.getInt("versionCode"),
-                    tag = obj.getString("tag"),
-                    apk = obj.getString("apk"),
-                    changelog = obj.optString("changelog", "")
-                )
-            }
-            settings.lastUpdateCheck = System.currentTimeMillis()
-            val result = candidates
-                .filter { it.versionCode > BuildConfig.VERSION_CODE }
-                .maxByOrNull { it.versionCode }
-            cacheUpdate(result)
-            _updateAvailable.value = result
-            result
-        } catch (_: Exception) {
-            null
-        } finally {
-            checking.set(false)
-        }
-    }
+    // Upstream application updates are intentionally disabled for Pardula.
+    suspend fun checkForUpdate(): UpdateInfo? = null
 
     // The install runs in the system installer after downloadAndInstall returns, so the APK
     // cannot be deleted at the call site. Nothing else reclaims it, and the filename carries
