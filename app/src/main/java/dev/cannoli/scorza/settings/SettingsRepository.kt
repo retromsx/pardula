@@ -237,7 +237,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         get() = jsonRead { has(KEY_BATTERY_DISPLAY) }
 
     var showUpdate: Boolean
-        get() = jsonRead { optBoolean(KEY_SHOW_UPDATE, true) }
+        get() = false
         set(value) = jsonWrite { put(KEY_SHOW_UPDATE, value) }
 
     var showKitchen: Boolean
