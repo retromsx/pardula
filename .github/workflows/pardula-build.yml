@@ -6,6 +6,7 @@ on:
       - feature/pardula-bootstrap
     paths:
       - '.github/workflows/pardula-build.yml'
+      - '.gitmodules'
 
 env:
   BUILDBOT: https://buildbot.libretro.com/nightly/android/latest
