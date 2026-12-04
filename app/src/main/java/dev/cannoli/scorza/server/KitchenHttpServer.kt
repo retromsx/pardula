@@ -9,7 +9,7 @@ class KitchenHttpServer internal constructor(
     internal val cannoliRoot: File,
     private val assets: AssetManager,
     internal val romsRootProvider: () -> File = { File(cannoliRoot, "Roms") },
-    private val port: Int = 1091,
+    private val port: Int = 1092,
     @Volatile var codeBypass: Boolean = false,
     val pin: String,
     internal val romsRepository: dev.cannoli.scorza.db.RomsRepository? = null,

@@ -44,8 +44,8 @@ object KitchenManager {
 
     fun getUrls(hasVpn: Boolean): List<String> {
         val ips = enumerateLocalIps(hasVpn)
-        if (ips.isEmpty()) return listOf("http://?.?.?.?:1091")
-        return ips.map { "http://$it:1091" }
+        if (ips.isEmpty()) return listOf("http://?.?.?.?:1092")
+        return ips.map { "http://$it:1092" }
     }
 
     private fun generatePin(): String {
